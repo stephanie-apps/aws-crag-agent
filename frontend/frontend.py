@@ -1,4 +1,3 @@
-import os
 import uuid
 
 import chainlit as cl
@@ -56,7 +55,7 @@ async def ask_agent(prompt: str, session_id: uuid.UUID):
                 elements.append(
                     cl.Text(name=label, content=document.content, display="side")
                 )
-                
+
             footer_links.append(label)
 
         res.elements = elements
