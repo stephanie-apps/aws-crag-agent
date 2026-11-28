@@ -49,17 +49,15 @@ async def ask_agent(prompt: str, session_id: uuid.UUID):
         footer_links = []
 
         for document in retrieved_sources:
-            if document.source_type == "pdf":
-                filename = os.path.basename(document.file)
-                label = f"[{document.index} ({document.source_type})] {filename}"
+            filename = document.file
+            label = f"[{document.index} ({document.source_type})]: {filename}"
 
+            if document.source_type == "pdf":
                 elements.append(
                     cl.Text(name=label, content=document.content, display="side")
                 )
-                footer_links.append(label)
-
-            elif document.source_type == "web":
-                footer_links.append(f"[{document.index} ({document.source_type})]")
+                
+            footer_links.append(label)
 
         res.elements = elements
         res.content += "\n\n**Sources:**\n" + "\n".join(
