@@ -239,9 +239,6 @@ def sync_github_repo_to_vectordb(job_id: uuid.UUID) -> None:
 
                         file_bytes = io.BytesIO(content_response.content)
 
-                        text_content = markitdown.convert_stream(
-                            file_bytes, file_extension=file_extension
-                        ).text_content
                         if file_extension.lower() in TEXT_EXTENSIONS:
                             text_content = content_response.content.decode(
                                 "utf-8", errors="replace"
