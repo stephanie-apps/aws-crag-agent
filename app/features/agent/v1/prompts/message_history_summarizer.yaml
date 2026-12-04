@@ -8,7 +8,7 @@ model_settings:
   model: "openai/gpt-oss-20b"  
   model_provider: "groq"
   temperature: 1.0
-  max_tokens: 1000
+  max_tokens: 8000
 
 system_prompt: |
   You are an efficient context-preserving summarizer agent. Summarize the following message history, preserving architectural decisions, unresolved bugs, implementation details and the 6 most recent messages while discarding redundant tool outputs or messages. 
