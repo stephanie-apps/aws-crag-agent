@@ -1,14 +1,16 @@
 """Node implementations used by the agent StateGraph."""
 
+import asyncio
+
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.output_parsers import StrOutputParser
+from llm_guard import scan_output, scan_prompt
 
 from app.core.utils import log_node_status
+from app.features.agent.v1.guardrails import input_scanners, output_scanners
 from app.features.agent.v1.llm import create_llm_client
 from app.features.agent.v1.prompts.prompt_loader import get_prompt_content
-from app.features.agent.v1.schemas import (
-    IntentSchema,
-)
+from app.features.agent.v1.schemas import IntentSchema, OutputFeedback
 from app.features.agent.v1.state import (
     GraphState,
 )
@@ -104,15 +106,48 @@ async def web_search_node(state: GraphState):
 async def input_guardrail_node(state: GraphState):
     """Input guardrail node that validates user input."""
     log_node_status("Verifying safety")
-    is_input_safe = True
-    return {"is_input_safe": is_input_safe}
+
+    sanitized_prompt, results_valid = await asyncio.to_thread(
+        scan_prompt, input_scanners, state.user_question, fail_fast=True
+    )
+
+    is_input_safe = all(results_valid.values())
+
+    return {"is_input_safe": is_input_safe, "user_question": sanitized_prompt}
 
 
 async def output_guardrail_node(state: GraphState):
-    """Simple output guardrail node that checks model output safety."""
+    """Output guardrail node that checks model output safety."""
     log_node_status("Verifying AI safety")
     is_output_safe = True
-    return {"is_output_safe": is_output_safe}
+
+    sanitized_response, results_valid, out_score = await asyncio.to_thread(
+        scan_output,
+        output_scanners,
+        state.user_question,
+        state.synthesis_response,
+        fail_fast=True,
+    )
+
+    feedbacks = []
+    for scanner_name, is_valid in results_valid.items():
+        if not is_valid:
+            score = out_score.get(scanner_name, 1.0)
+
+            feedbacks.append(
+                OutputFeedback(
+                    guardrail=scanner_name,
+                    reason=(
+                        f"Output blocked by {scanner_name} (risk score: {score:.2f})."
+                    ),
+                )
+            )
+
+    return {
+        "is_output_safe": is_output_safe,
+        "synthesis_response": sanitized_response,
+        "output_guardrail_feedback": feedbacks,
+    }
 
 
 async def fallback_node(state: GraphState):
