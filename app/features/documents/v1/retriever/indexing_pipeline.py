@@ -11,7 +11,6 @@ from pathlib import Path
 
 import httpx
 import structlog
-from pypdf import PdfReader
 from llama_index.core import Document as LlamaDocument
 from llama_index.core.ingestion import IngestionPipeline
 from llama_index.core.node_parser import MarkdownNodeParser, SentenceSplitter
@@ -58,25 +57,13 @@ pipeline = IngestionPipeline(
 )
 
 
-
-
-
-def extract_text_from_bytes(
-    file_bytes: io.BytesIO, file_extension: str
-) -> str:
+def extract_text_from_bytes(file_bytes: io.BytesIO, file_extension: str) -> str:
     ext = file_extension.lower()
-    
+
     if ext in TEXT_EXTENSIONS:
         return file_bytes.read().decode("utf-8", errors="replace")
 
-    if ext == ".pdf":
-        reader = PdfReader(file_bytes)
-        return "\n\n".join(page.extract_text() or "" for page in reader.pages)
-
-    return markitdown.convert_stream(
-        file_bytes, file_extension=ext
-    ).text_content
-
+    return markitdown.convert_stream(file_bytes, file_extension=ext).text_content
 
 
 def sync_folder_to_vectordb(job_id: uuid.UUID) -> None:
@@ -261,7 +248,9 @@ def sync_github_repo_to_vectordb(job_id: uuid.UUID) -> None:
 
                         file_bytes = io.BytesIO(content_response.content)
 
-                        text_content = extract_text_from_bytes(file_bytes, file_extension)
+                        text_content = extract_text_from_bytes(
+                            file_bytes, file_extension
+                        )
 
                         base_doc = LlamaDocument(
                             text=text_content,

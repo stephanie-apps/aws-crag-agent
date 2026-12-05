@@ -20,11 +20,14 @@ dependencies = [
     "llama-index-embeddings-fastembed>=0.7.0",
     "llama-index-storage-docstore-postgres>=0.6.0",
     "llama-index-vector-stores-postgres>=0.9.0",
+    "llm-guard[onnxruntime]>=0.3.16",
     "markitdown[docx,pdf,pptx,xlsx]>=0.1.7",
+    "opentelemetry-sdk>=1.28.0,<1.39.0",
     "psycopg2-binary>=2.9.13",
     "slowapi>=0.1.10",
     "sqlalchemy>=2.0.52",
     "structlog>=26.1.0",
+    "torch>=2.15.0",
     "uuid6>=2025.0.1",
 ]
 
@@ -34,3 +37,13 @@ dev = [
     "ruff",
     "types-pyyaml>=6.0.12.20260815",
 ]
+
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"  
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }

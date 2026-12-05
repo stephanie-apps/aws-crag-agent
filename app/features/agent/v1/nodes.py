@@ -107,7 +107,7 @@ async def input_guardrail_node(state: GraphState):
     """Input guardrail node that validates user input."""
     log_node_status("Verifying safety")
 
-    sanitized_prompt, results_valid = await asyncio.to_thread(
+    sanitized_prompt, results_valid, _ = await asyncio.to_thread(
         scan_prompt, input_scanners, state.user_question, fail_fast=True
     )
 
