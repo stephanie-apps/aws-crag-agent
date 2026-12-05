@@ -13,6 +13,8 @@ WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-install-project --no-dev
+RUN uv run python -m spacy download en_core_web_sm && \
+    uv run python -m spacy download zh_core_web_sm
 
 COPY . .
 RUN uv sync --frozen --no-dev
@@ -41,12 +43,12 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 # ==========================================
 FROM builder AS dev
 
-RUN uv sync --frozen --no-cache
+RUN uv sync --frozen --no-cache --inexact
 
-COPY entrypoint.sh /app/entrypoint.sh
+#COPY entrypoint.sh /app/entrypoint.sh
 # chmod +x /app/entrypoint.sh
 
 #ENTRYPOINT ["/app/entrypoint.sh"]
 
 EXPOSE 8000
-CMD ["uv", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+CMD ["uv", "run", "--no-sync", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "app", "--reload-dir", "frontend"]
