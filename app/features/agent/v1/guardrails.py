@@ -1,5 +1,5 @@
 from llm_guard.input_scanners import InvisibleText, PromptInjection, TokenLimit
-from llm_guard.output_scanners import Bias, Regex, Sensitive, Toxicity
+from llm_guard.output_scanners import Regex, Sensitive, Toxicity
 
 output_scanners = [
     Sensitive(redact=True),
