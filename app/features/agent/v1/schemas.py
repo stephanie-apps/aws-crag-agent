@@ -45,7 +45,5 @@ class RewrittenQueryOutput(BaseModel):
 
 
 class OutputFeedback(BaseModel):
-    guardrail: Literal[
-        "PII_sensitive_data", "toxicity_bias", "hallucination", "internal_architecture"
-    ]
+    guardrail: str
     reason: str
