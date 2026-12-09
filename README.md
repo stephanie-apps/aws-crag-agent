@@ -85,7 +85,7 @@ classDef secureStyle fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000;
 * Active API keys for Tavily and Groq.
 
 
-### Running the System
+### Running the Service 
 1. Clone the repository and navigate to the folder:
    ```bash
    git clone https://github.com/stephanie-apps/aws-crag-agent 
@@ -99,7 +99,7 @@ classDef secureStyle fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000;
 
 3. Start the API and PostgreSQL database:
    ```bash
-   docker-compose up --build
+   docker compose up --build
    ```
    
 4. Run migrations
