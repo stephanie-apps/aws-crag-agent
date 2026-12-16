@@ -2,7 +2,6 @@
 
 import asyncio
 
-from app.features.agent.v1.utils import log_node_latency, log_node_status
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.output_parsers import StrOutputParser
 from llm_guard import scan_output, scan_prompt
@@ -15,6 +14,7 @@ from app.features.agent.v1.state import (
     GraphState,
 )
 from app.features.agent.v1.tools import retriever_tool, web_search_tool
+from app.features.agent.v1.utils import log_node_latency, log_node_status
 
 
 @log_node_latency("intent_classifier")
