@@ -9,6 +9,7 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
+from langgraph.types import Overwrite
 
 from app.features.agent.v1.nodes import nodes
 from app.features.agent.v1.routers import (
@@ -63,6 +64,7 @@ async def invoke_agent(
     inputs: Any = {
         "user_question": user_question,
         "messages": [HumanMessage(content=user_question)],
+        "latencies_per_node": Overwrite([]),
     }
 
     start_time = time.perf_counter()
