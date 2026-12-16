@@ -19,11 +19,11 @@ from app.features.agent.v1.routers import (
     web_search_fallback_router,
 )
 from app.features.agent.v1.schemas import (
+    AgentLatency,
     AgentResponse,
     AgentResponseMetadata,
-    ModelTokenUsage,
-    AgentLatency,
     AgentTokenUsage,
+    ModelTokenUsage,
 )
 from app.features.agent.v1.state import GraphState
 
