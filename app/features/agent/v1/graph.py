@@ -1,7 +1,9 @@
+import time
 import uuid
 from collections.abc import AsyncGenerator
 from typing import Any, Literal
 
+from langchain_core.callbacks import get_usage_metadata_callback
 from langchain_core.messages import AIMessageChunk, HumanMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.base import BaseCheckpointSaver
@@ -15,7 +17,11 @@ from app.features.agent.v1.routers import (
     is_output_safe_router,
     web_search_fallback_router,
 )
-from app.features.agent.v1.schemas import AgentResponse
+from app.features.agent.v1.schemas import (
+    AgentResponse,
+    AgentResponseMetadata,
+    ModelTokenUsage,
+)
 from app.features.agent.v1.state import GraphState
 
 
@@ -46,6 +52,7 @@ async def invoke_agent(
     workflow: CompiledStateGraph,
     callbacks: list[Any] | None = None,
     return_state: bool = False,
+    return_metadata: bool = False,
 ) -> AgentResponse:
     config: RunnableConfig = {
         "configurable": {"thread_id": str(session_id)},
@@ -58,11 +65,42 @@ async def invoke_agent(
         "messages": [HumanMessage(content=user_question)],
     }
 
-    response = await workflow.ainvoke(input=inputs, config=config)
+    start_time = time.perf_counter()
+
+    with get_usage_metadata_callback() as cb:
+        response = await workflow.ainvoke(input=inputs, config=config)
+
+    latency = round(time.perf_counter() - start_time, 3)
+
+    metadata = None
+    if return_metadata:
+        usage_by_model = {
+            model_name: ModelTokenUsage(
+                input_tokens=stats.get("input_tokens", 0),
+                output_tokens=stats.get("output_tokens", 0),
+                total_tokens=stats.get("total_tokens", 0),
+            )
+            for model_name, stats in cb.usage_metadata.items()
+        }
+
+        # Aggregate overall totals
+        total_input = sum(u.input_tokens for u in usage_by_model.values())
+        total_output = sum(u.output_tokens for u in usage_by_model.values())
+        total_tokens = sum(u.total_tokens for u in usage_by_model.values())
+
+        metadata = AgentResponseMetadata(
+            latency_seconds=latency,
+            total_input_tokens=total_input,
+            total_output_tokens=total_output,
+            total_tokens=total_tokens,
+            usage_by_model=usage_by_model,
+            latencies_per_node=response.latencies_per_node,
+        )
     return AgentResponse(
         answer=response["messages"][-1].content,
         sources=response.get("documents_with_sources", []),
         state=response if return_state else None,
+        metadata=metadata,
     )
 
 

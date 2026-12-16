@@ -29,10 +29,26 @@ class DocumentWithSource(BaseModel):
     file: str
 
 
+class ModelTokenUsage(BaseModel):
+    input_tokens: int = 0
+    output_tokens: int = 0
+    total_tokens: int = 0
+
+
+class AgentResponseMetadata(BaseModel):
+    latency_seconds: float
+    total_input_tokens: int
+    total_output_tokens: int
+    total_tokens: int
+    usage_by_model: dict[str, ModelTokenUsage] = Field(default_factory=dict)
+    latencies_per_node: list[dict[str, float]]
+
+
 class AgentResponse(BaseModel):
     answer: str
-    sources: list[DocumentWithSource] = []
+    sources: list[DocumentWithSource] = Field(default_factory=list)
     state: dict[str, Any] | None = None
+    metadata: AgentResponseMetadata | None = None
 
 
 class RewrittenQueryOutput(BaseModel):

@@ -1,3 +1,4 @@
+import operator
 from typing import Annotated
 
 from langgraph.graph.message import add_messages
@@ -16,6 +17,8 @@ class GraphState(BaseModel):
     documents_with_sources: list[DocumentWithSource] | None = None
     web_search_results: str | None = None
     synthesis_response: str | None = None
+    is_code_valid: bool | None = None
     is_output_safe: bool | None = None
     output_guardrail_feedback: list[OutputFeedback] | None = None
     messages: Annotated[list, add_messages] = Field(default_factory=list)
+    latencies_per_node: Annotated[list[dict[str, float]], operator.add]

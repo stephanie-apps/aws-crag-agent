@@ -6,7 +6,6 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.output_parsers import StrOutputParser
 from llm_guard import scan_output, scan_prompt
 
-from app.core.utils import log_node_status
 from app.features.agent.v1.guardrails import input_scanners, output_scanners
 from app.features.agent.v1.llm import create_llm_client
 from app.features.agent.v1.prompts.prompt_loader import get_prompt_content
@@ -15,8 +14,10 @@ from app.features.agent.v1.state import (
     GraphState,
 )
 from app.features.agent.v1.tools import retriever_tool, web_search_tool
+from app.features.agent.v1.utils import log_node_latency, log_node_status
 
 
+@log_node_latency("intent_classifier")
 async def intent_classifier_node(state: GraphState):
     """Classify the user's intent as one of the UserIntent Enum values."""
 
@@ -35,6 +36,7 @@ async def intent_classifier_node(state: GraphState):
     return {"intent": response.intent}
 
 
+@log_node_latency("query_rewriter")
 async def query_rewriter_node(state: GraphState):
     log_node_status("Optimizing query for RAG")
 
@@ -56,6 +58,7 @@ async def query_rewriter_node(state: GraphState):
     return {"rewritten_user_question": response}
 
 
+@log_node_latency("generator")
 async def generator_node(state: GraphState):
     """Synthesizes tool outputs to generate the assistant's response."""
     log_node_status("Generating response")
@@ -80,6 +83,7 @@ async def generator_node(state: GraphState):
     return {"synthesis_response": response, "messages": [AIMessage(content=response)]}
 
 
+@log_node_latency("retriever")
 async def retriever_node(state: GraphState):
     log_node_status("Performing RAG lookup")
     documents_with_sources, documents_with_sources_formatted_str = await retriever_tool(
@@ -92,6 +96,7 @@ async def retriever_node(state: GraphState):
     }
 
 
+@log_node_latency("web_search")
 async def web_search_node(state: GraphState):
     log_node_status("Performing Web Search")
     documents_with_sources, combined_web_context = await web_search_tool(
@@ -103,6 +108,7 @@ async def web_search_node(state: GraphState):
     }
 
 
+@log_node_latency("input_guardrail")
 async def input_guardrail_node(state: GraphState):
     """Input guardrail node that validates user input."""
     log_node_status("Verifying safety")
@@ -116,6 +122,7 @@ async def input_guardrail_node(state: GraphState):
     return {"is_input_safe": is_input_safe, "user_question": sanitized_prompt}
 
 
+@log_node_latency("output_guardrail")
 async def output_guardrail_node(state: GraphState):
     """Output guardrail node that checks model output safety."""
     log_node_status("Verifying AI safety")
@@ -150,6 +157,7 @@ async def output_guardrail_node(state: GraphState):
     }
 
 
+@log_node_latency("fallback_node")
 async def fallback_node(state: GraphState):
     """
     Handles out-of-scope queries and unsafe user inputs.

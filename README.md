@@ -76,7 +76,7 @@ classDef secureStyle fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000;
 * **Chunking Strategy:** Sentence-based splitting (1,000-token chunks, 150-token overlap) to preserve semantic boundaries across technical AWS documentation.
 * **Embedding Model:** BAAI/bge-small-en-v1.5
 * **Retrieval Strategy:** Hybrid Search (Semantic with Sparse search) to capture both conceptual queries and exact EC2 error codes.
-* **Reranking for C-RAG:** Cross-Encoder Reranker with similarity score cutoff post-processor to trigger web search fallback when no documents meet the threshold score.
+* **Reranking for C-RAG Architecture:** Cross-Encoder Reranker with similarity score cutoff post-processor to trigger web search fallback when no documents meet the threshold score.
 
 
 ### Security
