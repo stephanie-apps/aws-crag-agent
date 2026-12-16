@@ -22,6 +22,8 @@ from app.features.agent.v1.schemas import (
     AgentResponse,
     AgentResponseMetadata,
     ModelTokenUsage,
+    AgentLatency,
+    AgentTokenUsage,
 )
 from app.features.agent.v1.state import GraphState
 
@@ -85,19 +87,22 @@ async def invoke_agent(
             for model_name, stats in cb.usage_metadata.items()
         }
 
-        # Aggregate overall totals
-        total_input = sum(u.input_tokens for u in usage_by_model.values())
-        total_output = sum(u.output_tokens for u in usage_by_model.values())
-        total_tokens = sum(u.total_tokens for u in usage_by_model.values())
-
-        metadata = AgentResponseMetadata(
-            latency_seconds=latency,
-            total_input_tokens=total_input,
-            total_output_tokens=total_output,
-            total_tokens=total_tokens,
-            usage_by_model=usage_by_model,
+        latency_seconds = AgentLatency(
+            total_latency=latency,
             latencies_per_node=response["latencies_per_node"],
         )
+
+        token_usage = AgentTokenUsage(
+            total_input_tokens=sum(u.input_tokens for u in usage_by_model.values()),
+            total_output_tokens=sum(u.output_tokens for u in usage_by_model.values()),
+            total_tokens=sum(u.total_tokens for u in usage_by_model.values()),
+            usage_by_model=usage_by_model,
+        )
+
+        metadata = AgentResponseMetadata(
+            latency_seconds=latency_seconds, token_usage=token_usage
+        )
+
     return AgentResponse(
         answer=response["messages"][-1].content,
         sources=response.get("documents_with_sources", []),

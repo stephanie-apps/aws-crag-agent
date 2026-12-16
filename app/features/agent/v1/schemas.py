@@ -30,18 +30,26 @@ class DocumentWithSource(BaseModel):
 
 
 class ModelTokenUsage(BaseModel):
-    input_tokens: int = 0
-    output_tokens: int = 0
-    total_tokens: int = 0
+    input_tokens: int
+    output_tokens: int
+    total_tokens: int
+
+
+class AgentLatency(BaseModel):
+    total_latency: float
+    latencies_per_node: list[dict[str, float]]
+
+
+class AgentTokenUsage(BaseModel):
+    total_tokens: int
+    total_input_tokens: int
+    total_output_tokens: int
+    usage_by_model: dict[str, ModelTokenUsage] = Field(default_factory=dict)
 
 
 class AgentResponseMetadata(BaseModel):
-    latency_seconds: float
-    total_input_tokens: int
-    total_output_tokens: int
-    total_tokens: int
-    usage_by_model: dict[str, ModelTokenUsage] = Field(default_factory=dict)
-    latencies_per_node: list[dict[str, float]]
+    latency_seconds: AgentLatency
+    token_usage: AgentTokenUsage
 
 
 class AgentResponse(BaseModel):
