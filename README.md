@@ -85,7 +85,7 @@ classDef secureStyle fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000;
 
 ## Pending Features
 *   **AWS EC2 Code Provisioning:** Generates Terraform HCL from natural language prompts. [In Progress]
-*   **Sandboxed Code Validation:** Generated Terraform code is tested asynchronously inside an isolated LocalStack sandbox environment through a multi-stage pipeline, feeding any detected errors back into the generation loop for self-correction within retry limits.
+*   **Sandboxed Code Validation:** Generated Terraform code is tested asynchronously within an isolated LocalStack sandbox environment through a multi-stage pipeline, feeding any detected errors back into the generation loop for self-correction within retry limits.
     * `tflocal init` and `tflocal validate` for syntax/schema verification
     * **Checkov** static security policy scans
     * `tflocal plan` [In Progress]
