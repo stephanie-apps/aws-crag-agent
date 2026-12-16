@@ -25,6 +25,8 @@ async def chat_invoke(request_obj: Request, request: ChatRequest):
     response = await invoke_agent(
         request.user_question,
         request.session_id,
+        return_state=request.return_state,
+        return_metadata=request.return_metadata,
         workflow=request_obj.app.state.workflow,
     )
     return {"response": response}

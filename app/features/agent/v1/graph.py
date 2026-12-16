@@ -94,7 +94,7 @@ async def invoke_agent(
             total_output_tokens=total_output,
             total_tokens=total_tokens,
             usage_by_model=usage_by_model,
-            latencies_per_node=response.latencies_per_node,
+            latencies_per_node=response["latencies_per_node"],
         )
     return AgentResponse(
         answer=response["messages"][-1].content,
