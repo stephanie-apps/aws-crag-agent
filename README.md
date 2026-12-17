@@ -83,13 +83,17 @@ classDef secureStyle fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000;
 * Rate Limiting
 * CORS and Trusted Hosts verification 
 
-## Pending Features
-*   **AWS EC2 Code Provisioning:** Generates Terraform HCL from natural language prompts. [In Progress]
+## Pending Features [In Progress]
+*   **AWS EC2 Code Provisioning:** Generates Terraform HCL from natural language prompts.
 *   **Sandboxed Code Validation:** Generated Terraform code is tested asynchronously within an isolated LocalStack sandbox environment through a multi-stage pipeline, feeding any detected errors back into the generation loop for self-correction within retry limits.
     * `tflocal init` and `tflocal validate` for syntax/schema verification
     * **Checkov** static security policy scans
-    * `tflocal plan` [In Progress]
-*   **Bounded Retry Logic:** Self-correction loops for retrieval and output guardrail checks are capped at a maximum retry count, failing gracefully with a structured error response rather than looping indefinitely. [In Progress]
+    * `tflocal plan` 
+*   **Bounded Retry Logic:** Self-correction loops for retrieval and output guardrail checks are capped at a maximum retry count, failing gracefully with a structured error response rather than looping indefinitely. 
+*   **LLM Client & Prompt Caching:** Caches initialized chat model instances and prompt configurations by their provider, model, and parameter signatures, eliminating redundant HTTP connections and disk lookups across agent runs.
+*   **Background Conversation Summarization:** Monitors message history against an approximate token threshold and triggers a non-blocking background task to compress older messages into a concise technical summary while retaining recent context, to minimize context-window without increasing latency.
+*   **Comprehensive Evaluation & Telemetry Suite:** Tracks end-to-end latency, latency per node, and model-level token usage across agent runs, separating valid provisioning workflows from guardrail rejections to benchmark speed, cost, and accuracy.
+
 
 <!-- EVAL_BENCHMARKS_START -->
 
