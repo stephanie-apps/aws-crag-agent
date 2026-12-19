@@ -2,12 +2,12 @@
 metadata:
   name: "Intent Classifier"
   version: "1.0.0"
-  description: "Classifies user intent and extracts sentiment"
+  description: "Classifies user intent"
   
 model_settings:
   model: "qwen/qwen3.8-27b"  
   model_provider: "groq"
-  temperature: 1.0
+  temperature: 0
   max_tokens: 1000
 
 system_prompt: |

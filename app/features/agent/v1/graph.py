@@ -13,6 +13,7 @@ from langgraph.types import Overwrite
 
 from app.features.agent.v1.nodes import nodes
 from app.features.agent.v1.routers import (
+    code_validator_router,
     intent_router,
     is_input_safe_router,
     is_output_safe_router,
@@ -41,6 +42,11 @@ def create_workflow(
     graph.add_conditional_edges("intent_classifier_node", intent_router)
     graph.add_edge("query_rewriter_node", "retriever_node")
     graph.add_conditional_edges("retriever_node", web_search_fallback_router)
+    graph.add_edge("code_generator_node", "code_validator_node")
+    graph.add_conditional_edges(
+        "code_validator_node",
+        code_validator_router,
+    )
     graph.add_edge("web_search_node", "generator_node")
     graph.add_edge("generator_node", "output_guardrail_node")
     graph.add_conditional_edges("output_guardrail_node", is_output_safe_router)

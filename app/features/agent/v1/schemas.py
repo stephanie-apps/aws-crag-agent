@@ -59,6 +59,12 @@ class AgentResponse(BaseModel):
     metadata: AgentResponseMetadata | None = None
 
 
+class TerraformOutput(BaseModel):
+    generated_code: str = Field(
+        description="Complete, valid Terraform HCL code including the AWS provider block."
+    )
+
+
 class RewrittenQueryOutput(BaseModel):
     rag_query: str = Field(
         description="Optimized keyword string explicitly tuned for semantic matching inside a local vector database."

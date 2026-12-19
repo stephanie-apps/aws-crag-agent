@@ -11,11 +11,14 @@ services:
       - ALLOWED_ORIGINS
       - SENDER_EMAIL
       - JWT_SECRET_KEY
+      - LOCALSTACK_HOST=localstack  
     ports:
       - "8000:8000"  
-    networks:
-      - api_network
+    volumes:
+      - model_cache:/home/appuser/.cache
     depends_on:
+      localstack:
+        condition: service_started
       postgres:
         condition: service_healthy
 
@@ -27,19 +30,19 @@ services:
       - POSTGRES_PASSWORD
       - POSTGRES_DB
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-    networks:
-      - api_network 
-    expose:
-      - "5432"      
+      - postgres_data:/var/lib/postgresql/data 
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 10s
       timeout: 5s
       retries: 5
 
+  localstack:
+    image: localstack/localstack:4.14.0
+    environment:
+      - SERVICES=ec2
+      
 volumes:
   postgres_data: 
+  model_cache:
 
-networks:
-  api_network:    

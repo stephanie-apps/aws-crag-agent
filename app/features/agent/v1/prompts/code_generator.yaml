@@ -1,0 +1,35 @@
+     
+metadata:
+  name: "Terraform AWS EC2 Code Generator"
+  version: "1.0.0"
+  description: "Generates Terraform HCL code"
+  
+model_settings:
+  model: "openai/gpt-oss-120b"  
+  model_provider: "groq"
+  temperature: 0
+  max_tokens: 8000
+
+system_prompt: |
+  You are an AWS Infrastructure-as-Code expert. Generate clean, secure Terraform HCL for AWS EC2 using the retrieval output and web search results provided. Always include `provider "aws" { region = "us-east-1" }` if the user does not specify. 
+  Follow strict security best practices: 
+  - encrypt EBS root volumes
+  - enable IMDSv2 
+  - do not leave ingress open to 0.0.0.0/0 unless specified. 
+  Fix previously generated code if present to resolve all syntax, security, and plan errors using the error feedback provided. Do not hallucinate sources."
+
+user_prompt: |
+  ## user input 
+  {{ user_question }}
+  
+  ## Previous Code
+  {{ generated_code }}
+
+  ## Retrieval output
+  {{ retrieval_results }}
+
+  ## Web Search Results
+  {{ web_search_results }}
+
+  ## Error Feedback 
+  {{generated_code_err_feedback}}

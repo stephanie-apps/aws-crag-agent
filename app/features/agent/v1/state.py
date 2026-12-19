@@ -17,8 +17,11 @@ class GraphState(BaseModel):
     documents_with_sources: list[DocumentWithSource] | None = None
     web_search_results: str | None = None
     synthesis_response: str | None = None
-    is_code_valid: bool | None = None
+    generated_code: str | None = None
+    generated_code_err_feedback: str | None = None
+    code_generation_retry_count: int = 0
     is_output_safe: bool | None = None
+    generation_retry_count: int = 0
     output_guardrail_feedback: list[OutputFeedback] | None = None
     messages: Annotated[list, add_messages] = Field(default_factory=list)
     latencies_per_node: Annotated[list[dict[str, float]], operator.add]

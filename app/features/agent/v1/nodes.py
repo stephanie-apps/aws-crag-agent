@@ -9,7 +9,7 @@ from llm_guard import scan_output, scan_prompt
 from app.features.agent.v1.guardrails import input_scanners, output_scanners
 from app.features.agent.v1.llm import create_llm_client
 from app.features.agent.v1.prompts.prompt_loader import get_prompt_content
-from app.features.agent.v1.schemas import IntentSchema, OutputFeedback
+from app.features.agent.v1.schemas import IntentSchema, OutputFeedback, TerraformOutput
 from app.features.agent.v1.state import (
     GraphState,
 )
@@ -42,7 +42,7 @@ async def query_rewriter_node(state: GraphState):
 
     prompt_input = {
         "user_question": state.user_question,
-        "message_history": state.messages,
+        "message_history": state.messages[-6:],
     }
 
     prompt_content = get_prompt_content(
@@ -64,6 +64,7 @@ async def generator_node(state: GraphState):
     log_node_status("Generating response")
     prompt_input = {
         "user_question": state.user_question,
+        "generated_code": state.generated_code,
         "message_history": state.messages,
         "retrieval_results": state.retrieval_results,
         "web_search_results": state.web_search_results,
@@ -106,6 +107,91 @@ async def web_search_node(state: GraphState):
         "web_search_results": combined_web_context,
         "documents_with_sources": documents_with_sources,
     }
+
+
+@log_node_latency("code_generator")
+async def code_generator_node(state: GraphState) -> dict:
+    log_node_status("Provisioning code")
+
+    prompt_input = {
+        "user_question": state.user_question,
+        "generated_code": state.generated_code,
+        "generated_code_err_feedback": state.generated_code_err_feedback,
+        "retrieval_results": state.retrieval_results,
+        "web_search_results": state.web_search_results,
+    }
+
+    prompt_content = get_prompt_content(
+        prompt_name="code_generator", variables=prompt_input
+    )
+    llm = create_llm_client(prompt_content.model_settings)
+    messages = [
+        SystemMessage(content=prompt_content.system_prompt),
+        HumanMessage(content=prompt_content.user_prompt),
+    ]
+    structured_llm = llm.with_structured_output(TerraformOutput)
+    response = await structured_llm.ainvoke(messages)
+
+    return {
+        "generated_code": response.generated_code,
+        "code_generation_retry_count": state.code_generation_retry_count + 1,
+    }
+
+
+async def run_cmd(cmd: list[str], cwd: str) -> tuple[int, str, str]:
+    """Execute CLI commands asynchronously"""
+    process = await asyncio.create_subprocess_exec(
+        *cmd,
+        cwd=cwd,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    stdout, stderr = await process.communicate()
+    return process.returncode, stdout.decode(), stderr.decode()
+
+
+@log_node_latency("code_validator")
+async def code_validator_node(state: GraphState) -> dict:
+    import tempfile
+    from pathlib import Path
+
+    log_node_status("Validating generated code")
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tf_file = Path(tmpdir) / "main.tf"
+
+        await asyncio.to_thread(
+            tf_file.write_text, state.generated_code, encoding="utf-8"
+        )
+
+        rc, _, err = await run_cmd(["tflocal", "init", "-no-color"], cwd=tmpdir)
+        if rc != 0:
+            return {"generated_code_err_feedback": f"Terraform Init Error:\n{err}"}
+
+        # Check Syntax
+        rc, _, err = await run_cmd(["tflocal", "validate", "-no-color"], cwd=tmpdir)
+        if rc != 0:
+            return {"generated_code_err_feedback": f"Terraform Syntax Error:\n{err}"}
+
+        # Checkov Security Scan & Terraform Plan
+        sec_task = run_cmd(
+            ["checkov", "-f", tf_file, "--quiet", "--compact"], cwd=tmpdir
+        )
+        plan_task = run_cmd(["tflocal", "plan", "-no-color"], cwd=tmpdir)
+
+        (sec_rc, sec_out, _), (plan_rc, _, plan_err) = await asyncio.gather(
+            sec_task, plan_task
+        )
+
+        errors = []
+        if sec_rc != 0:
+            errors.append(f"Checkov Security Policy Failure:\n{sec_out}")
+        if plan_rc != 0:
+            errors.append(f"LocalStack Plan Execution Error:\n{plan_err}")
+
+        if errors:
+            return {"generated_code_err_feedback": "\n\n".join(errors)}
+
+    return {"generated_code_err_feedback": None}
 
 
 @log_node_latency("input_guardrail")
@@ -180,4 +266,6 @@ nodes = [
     web_search_node,
     query_rewriter_node,
     generator_node,
+    code_validator_node,
+    code_generator_node,
 ]
