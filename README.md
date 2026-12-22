@@ -74,7 +74,8 @@ classDef secureStyle fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000;
 *   **Incremental Indexing Document Pipeline:** An ingestion pipeline that tracks ingested documents, avoiding redundant document processing and updating the vector database only when new content is available. 
 *   **Input & Output Guardrails:** Ingestion and generation safety nets engineered to enforce data privacy, screen for bias, block prompt injection attempts and block toxic outputs before they reach the user. 
 *   **Chainlit UI Frontend:** A streamlined streaming user interface providing real-time visual progress updates of the graph execution alongside interactive source citations. 
-*   **Token Streaming:** Real time response streaming using Server-Sent Events (SSE) to achieve minimal Time-to-First-Token (TTFT) and perceived latency. 
+*   **Token Streaming:** Real time response streaming using Server-Sent Events (SSE) to achieve minimal Time-to-First-Token (TTFT) and perceived latency.
+*   **LLM Client & Prompt Caching:** Caches initialized chat model instances and prompt configurations by their provider, model, and parameter signatures, eliminating redundant HTTP connections and disk lookups across agent runs.
 *   **Corrective RAG (C-RAG) Architecture:** A self-corrective loop that evaluates retrieved document relevance and triggers a web-search fallback if the retrieved documents are deemed insufficient. 
   
 
@@ -90,7 +91,6 @@ classDef secureStyle fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000;
 * CORS and Trusted Hosts verification 
 
 ## Pending Features [In Progress]
-*   **LLM Client & Prompt Caching:** Caches initialized chat model instances and prompt configurations by their provider, model, and parameter signatures, eliminating redundant HTTP connections and disk lookups across agent runs.
 *   **Background Conversation Summarization:** Monitors message history against an approximate token threshold and triggers a non-blocking background task to compress older messages into a concise technical summary while retaining recent context, to minimize context-window without increasing latency.
 *   **Comprehensive Evaluation & Telemetry Suite:** Tracks end-to-end latency, latency per node, and model-level token usage across agent runs, separating valid provisioning workflows from guardrail rejections to benchmark speed, cost, and accuracy.
 
