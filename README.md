@@ -104,7 +104,7 @@ classDef secureStyle fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000;
 ## Quick Start (Local Deployment)
 
 ### Prerequisites
-* Docker, Docker-Compose and Terraform CLI installed.
+* Docker and Docker-Compose installed.
 * Active API keys for Tavily and Groq.
 
 
@@ -120,7 +120,7 @@ classDef secureStyle fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000;
    cp .env.example .env
    ```
 
-3. Start the API, PostgreSQL database and LocalStack instance:
+3. Start the API, PostgreSQL database and Chainlit interface:
    ```bash
    docker compose up --build
    ```
