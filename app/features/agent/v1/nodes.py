@@ -7,7 +7,7 @@ from langchain_core.output_parsers import StrOutputParser
 from llm_guard import scan_output, scan_prompt
 
 from app.features.agent.v1.guardrails import input_scanners, output_scanners
-from app.features.agent.v1.llm import create_llm_client
+from app.features.agent.v1.llm import get_llm_client
 from app.features.agent.v1.prompts.prompt_loader import get_prompt_content
 from app.features.agent.v1.schemas import IntentSchema, OutputFeedback, TerraformOutput
 from app.features.agent.v1.state import (
@@ -26,7 +26,7 @@ async def intent_classifier_node(state: GraphState):
     prompt_content = get_prompt_content(
         prompt_name="intent_classifier", variables=prompt_input
     )
-    llm = create_llm_client(prompt_content.model_settings)
+    llm = get_llm_client(prompt_content.model_settings)
     messages = [
         SystemMessage(content=prompt_content.system_prompt),
         HumanMessage(content=prompt_content.user_prompt),
@@ -48,7 +48,7 @@ async def query_rewriter_node(state: GraphState):
     prompt_content = get_prompt_content(
         prompt_name="query_rewriter", variables=prompt_input
     )
-    llm = create_llm_client(prompt_content.model_settings)
+    llm = get_llm_client(prompt_content.model_settings)
     messages = [
         SystemMessage(content=prompt_content.system_prompt),
         HumanMessage(content=prompt_content.user_prompt),
@@ -74,7 +74,7 @@ async def generator_node(state: GraphState):
     prompt_content = get_prompt_content(
         prompt_name="synthesis_generator", variables=prompt_input
     )
-    llm = create_llm_client(prompt_content.model_settings)
+    llm = get_llm_client(prompt_content.model_settings)
     messages = [
         SystemMessage(content=prompt_content.system_prompt),
         HumanMessage(content=prompt_content.user_prompt),
@@ -124,7 +124,7 @@ async def code_generator_node(state: GraphState) -> dict:
     prompt_content = get_prompt_content(
         prompt_name="code_generator", variables=prompt_input
     )
-    llm = create_llm_client(prompt_content.model_settings)
+    llm = get_llm_client(prompt_content.model_settings)
     messages = [
         SystemMessage(content=prompt_content.system_prompt),
         HumanMessage(content=prompt_content.user_prompt),

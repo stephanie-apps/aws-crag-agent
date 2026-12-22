@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class PromptMetadataSchema(BaseModel):
@@ -12,6 +12,8 @@ class PromptModelSettingsSchema(BaseModel):
     model_provider: str
     temperature: float = Field(default=1.0, ge=0.0, le=2.0)
     max_tokens: int = Field(default=1000, gt=0)
+
+    model_config = ConfigDict(frozen=True)
 
 
 class PromptTemplateSchema(BaseModel):
