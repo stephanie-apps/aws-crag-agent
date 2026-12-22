@@ -67,7 +67,7 @@ classDef secureStyle fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000;
     * `terraform init` and `terraform validate` for HCL syntax and AWS provider v5 schema verification
     * **Checkov** static security and compliance policy scans
     * `terraform test` with AWS mock_provider for credential-free plan simulation without external cloud dependencies
-*   **Bounded Retry Logic:** Self-correction loops for retrieval and output guardrail checks are capped at a maximum retry count, failing gracefully rather than looping indefinitely. 
+*   **Bounded Retry Logic:** Self-correction loops for code generation and output guardrail checks are capped at a maximum retry count, failing gracefully rather than looping indefinitely. 
 *   **Intent Classifier:** Classifies user intent to optimize downstream token costs and minimize latency.
 *   **Scope Guardrail:** Out-of-scope queries are routed to a hardcoded response before reaching any LLM call, reducing unnecessary token usage and latency on requests the agent isn't designed to handle. 
 *   **Hybrid Search Vector & Keyword Pipeline:** A dual-retrieval strategy combining semantic embeddings (Dense) with exact keyword matching (Sparse / BM25) to eliminate retrieval gaps. 
