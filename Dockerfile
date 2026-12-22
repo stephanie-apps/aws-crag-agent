@@ -13,17 +13,19 @@ ENV UV_LINK_MODE=copy \
     TF_PLUGIN_CACHE_DIR=/opt/terraform/plugin-cache \
     PATH="/opt/venv/bin:$PATH"
 
-# Pre-cache the Terraform AWS Provider Plugin
-RUN mkdir -p ${TF_PLUGIN_CACHE_DIR} /tmp/tf-warmup \
-    && printf 'terraform {\n  required_providers {\n    aws = {\n      source = "hashicorp/aws"\n    }\n  }\n}\n' > /tmp/tf-warmup/main.tf \
-    && terraform -chdir=/tmp/tf-warmup init -no-color \
-    && rm -rf /tmp/tf-warmup \
+# Pre-cache the Terraform AWS Provider Plugin (v5.0) and Lockfile
+RUN mkdir -p ${TF_PLUGIN_CACHE_DIR} /opt/terraform/warmup \
+    && printf 'terraform {\n  required_providers {\n    aws = {\n      source  = "hashicorp/aws"\n      version = "~> 5.0"\n    }\n  }\n}\n' > /opt/terraform/warmup/main.tf \
+    && terraform -chdir=/opt/terraform/warmup init -no-color \
+    && cp /opt/terraform/warmup/.terraform.lock.hcl /opt/terraform/.terraform.lock.hcl \
+    && rm -rf /opt/terraform/warmup \
     && chmod -R 755 /opt/terraform
+
 
 WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-install-project --no-dev --no-cache 
+RUN uv sync --frozen --no-install-project --no-dev --no-cache && checkov --version
 
 # ==========================================
 # Local Dev 
