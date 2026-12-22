@@ -62,6 +62,12 @@ classDef secureStyle fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000;
 
 
 ## Key Features 
+*   **AWS EC2 Code Provisioning:** Generates Terraform HCL from natural language prompts.
+*   **Sandboxed Code Validation:** Generated Terraform code is verified asynchronously within an isolated temporary environment through a multi-stage pipeline, feeding any detected errors back into the generation loop for automated self-correction within retry limits:
+    * `terraform init` and `terraform validate` for HCL syntax and AWS provider v5 schema verification
+    * **Checkov** static security and compliance policy scans
+    * `terraform test` with AWS mock_provider for credential-free plan simulation without external cloud dependencies
+*   **Bounded Retry Logic:** Self-correction loops for retrieval and output guardrail checks are capped at a maximum retry count, failing gracefully rather than looping indefinitely. 
 *   **Intent Classifier:** Classifies user intent to optimize downstream token costs and minimize latency.
 *   **Scope Guardrail:** Out-of-scope queries are routed to a hardcoded response before reaching any LLM call, reducing unnecessary token usage and latency on requests the agent isn't designed to handle. 
 *   **Hybrid Search Vector & Keyword Pipeline:** A dual-retrieval strategy combining semantic embeddings (Dense) with exact keyword matching (Sparse / BM25) to eliminate retrieval gaps. 
@@ -84,12 +90,6 @@ classDef secureStyle fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000;
 * CORS and Trusted Hosts verification 
 
 ## Pending Features [In Progress]
-*   **AWS EC2 Code Provisioning:** Generates Terraform HCL from natural language prompts.
-*   **Sandboxed Code Validation:** Generated Terraform code is tested asynchronously within an isolated LocalStack sandbox environment through a multi-stage pipeline, feeding any detected errors back into the generation loop for self-correction within retry limits.
-    * `tflocal init` and `tflocal validate` for syntax/schema verification
-    * **Checkov** static security policy scans
-    * `tflocal plan` 
-*   **Bounded Retry Logic:** Self-correction loops for retrieval and output guardrail checks are capped at a maximum retry count, failing gracefully with a structured error response rather than looping indefinitely. 
 *   **LLM Client & Prompt Caching:** Caches initialized chat model instances and prompt configurations by their provider, model, and parameter signatures, eliminating redundant HTTP connections and disk lookups across agent runs.
 *   **Background Conversation Summarization:** Monitors message history against an approximate token threshold and triggers a non-blocking background task to compress older messages into a concise technical summary while retaining recent context, to minimize context-window without increasing latency.
 *   **Comprehensive Evaluation & Telemetry Suite:** Tracks end-to-end latency, latency per node, and model-level token usage across agent runs, separating valid provisioning workflows from guardrail rejections to benchmark speed, cost, and accuracy.
