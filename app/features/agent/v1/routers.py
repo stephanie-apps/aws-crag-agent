@@ -28,7 +28,7 @@ def code_validator_router(state: GraphState) -> str:
 
 def web_search_fallback_router(state: GraphState):
     if state.is_retrieval_sufficient:
-        if state.intent == "PROVISIONING":
+        if state.intent == UserIntent.PROVISIONING:
             return "code_generator_node"
         return "generator_node"
     else:
@@ -36,7 +36,7 @@ def web_search_fallback_router(state: GraphState):
 
 
 def web_search_router(state: GraphState):
-    if state.intent == "PROVISIONING":
+    if state.intent == UserIntent.PROVISIONING:
         return "code_generator_node"
     return "generator_node"
 

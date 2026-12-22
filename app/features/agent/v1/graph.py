@@ -18,6 +18,7 @@ from app.features.agent.v1.routers import (
     is_input_safe_router,
     is_output_safe_router,
     web_search_fallback_router,
+    web_search_router,
 )
 from app.features.agent.v1.schemas import (
     AgentLatency,
@@ -47,7 +48,7 @@ def create_workflow(
         "code_validator_node",
         code_validator_router,
     )
-    graph.add_edge("web_search_node", "generator_node")
+    graph.add_conditional_edges("web_search_node", web_search_router)
     graph.add_edge("generator_node", "output_guardrail_node")
     graph.add_conditional_edges("output_guardrail_node", is_output_safe_router)
     graph.add_edge("fallback_node", END)
@@ -72,6 +73,8 @@ async def invoke_agent(
     inputs: Any = {
         "user_question": user_question,
         "messages": [HumanMessage(content=user_question)],
+        "generated_code_err_feedback": None,
+        "code_generation_retry_count": 0,
         "latencies_per_node": Overwrite([]),
     }
 
@@ -133,6 +136,9 @@ async def stream_agent(
     inputs: Any = {
         "user_question": user_question,
         "messages": [HumanMessage(content=user_question)],
+        "generated_code_err_feedback": None,
+        "code_generation_retry_count": 0,
+        "latencies_per_node": Overwrite([]),
     }
 
     stream_modes: list[
