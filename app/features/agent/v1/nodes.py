@@ -14,7 +14,11 @@ from app.features.agent.v1.state import (
     GraphState,
 )
 from app.features.agent.v1.tools import retriever_tool, web_search_tool
-from app.features.agent.v1.utils import log_node_latency, log_node_status
+from app.features.agent.v1.utils import (
+    format_message_history,
+    log_node_latency,
+    log_node_status,
+)
 
 
 @log_node_latency("intent_classifier")
@@ -42,7 +46,7 @@ async def query_rewriter_node(state: GraphState):
 
     prompt_input = {
         "user_question": state.user_question,
-        "message_history": state.messages[-6:],
+        "message_history": format_message_history(state.messages[-6:]),
     }
 
     prompt_content = get_prompt_content(
@@ -65,7 +69,7 @@ async def generator_node(state: GraphState):
     prompt_input = {
         "user_question": state.user_question,
         "generated_code": state.generated_code,
-        "message_history": state.messages,
+        "message_history": format_message_history(state.messages),
         "retrieval_results": state.retrieval_results,
         "web_search_results": state.web_search_results,
         "feedback": state.output_guardrail_feedback,

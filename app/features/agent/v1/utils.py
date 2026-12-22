@@ -2,6 +2,7 @@ import functools
 import time
 
 import structlog
+from langchain_core.messages import BaseMessage
 from langgraph.config import get_stream_writer
 
 from app.features.agent.v1.state import (
@@ -35,3 +36,10 @@ def log_node_latency(step_name: str):
         return wrapper
 
     return decorator
+
+
+def format_message_history(messages: list[BaseMessage]) -> str:
+    """Formats conversation turns into readable 'Role: content' lines."""
+    return "\n".join(
+        f"{msg.type.capitalize()}: {msg.content}" for msg in messages if msg.content
+    )
