@@ -399,7 +399,6 @@ dependencies = [
     { name = "slowapi" },
     { name = "sqlalchemy" },
     { name = "structlog" },
-    { name = "terraform-local" },
     { name = "torch", version = "2.15.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'darwin'" },
     { name = "torch", version = "2.15.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform != 'darwin'" },
     { name = "uuid6" },
@@ -437,7 +436,6 @@ requires-dist = [
     { name = "slowapi", specifier = ">=0.1.10" },
     { name = "sqlalchemy", specifier = ">=2.0.52" },
     { name = "structlog", specifier = ">=26.1.0" },
-    { name = "terraform-local", specifier = ">=0.27.0" },
     { name = "torch", specifier = ">=2.15.0", index = "https://download.pytorch.org/whl/cpu" },
     { name = "uuid6", specifier = ">=2025.0.1" },
 ]
@@ -2674,15 +2672,6 @@ wheels = [
 onnxruntime = [
     { name = "optimum", extra = ["onnxruntime"] },
 ]
-
-[[package]]
-name = "localstack-client"
-version = "2.12"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "boto3" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/88/99/f0cb24bd7687765f37ce6a577736a4a13501054be66eb748ddd4a13e6592/localstack_client-2.12.tar.gz", hash = "sha256:dbb98712fd2c8869d5dfed7a2ca006b95c7750fe9a43af123ef054efc7e7ebb4", size = 11105, upload-time = "2026-07-21T09:54:08.664Z" }
 
 [[package]]
 name = "loguru"
@@ -5442,19 +5431,6 @@ wheels = [
 ]
 
 [[package]]
-name = "python-hcl2"
-version = "8.3.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "lark" },
-    { name = "regex" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/07/99/f9d1504e763e90af3b1e9dc88e80de2163d018b943b57097508388a8090e/python_hcl2-8.3.0.tar.gz", hash = "sha256:486447baa7ac0a4c81b12f101e6770051fe787d06e139b54f0687de3d7fb422b", size = 128532, upload-time = "2026-12-16T15:48:00.423Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/23/e5/74e6bdfcb5d924d11cff6a6e946cf0ee8ca917594768b47dad77bd392767/python_hcl2-8.3.0-py3-none-any.whl", hash = "sha256:082324756bd758880d95fc57ffd53e1d03b68668301d4ed069e05cafc1097392", size = 106977, upload-time = "2026-12-16T15:47:59.397Z" },
-]
-
-[[package]]
 name = "python-multipart"
 version = "0.0.34"
 source = { registry = "https://pypi.org/simple" }
@@ -6363,20 +6339,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/ec/5c/8e81131dd555c64be29dd764533d6ad6ea716416f0c8818bf11d2ab87516/termcolor-3.4.0.tar.gz", hash = "sha256:06089fbd67abe6b4b3547771a2119880ddec0da03b2649c4462d2b9a94b05af5", size = 21903, upload-time = "2026-12-06T09:26:45.834Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/af/8c/27924909b4745a90d931978b76d182b9fb3372e5b88dea6f0221e647ab7b/termcolor-3.4.0-py3-none-any.whl", hash = "sha256:eacb73868bc126e423bce347b91a8bbe437851dd2ac6adaf917bfcb087b44d76", size = 11620, upload-time = "2026-12-06T09:26:44.775Z" },
-]
-
-[[package]]
-name = "terraform-local"
-version = "0.27.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "localstack-client" },
-    { name = "packaging" },
-    { name = "python-hcl2" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/50/64/3b861b38e6b3a88f8ed176390bbb804cd790a48dde86cd8468112e48f713/terraform_local-0.27.0.tar.gz", hash = "sha256:0f6786aa1205ed07a23427b96b89cb9bac73859a495528d7ff0327400569bf4e", size = 26020, upload-time = "2026-10-21T14:03:04.756Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/ec/3e/850e4eade4b24241a96af9475c05470ab252bdc158d52678a5dc6edac18c/terraform_local-0.27.0-py3-none-any.whl", hash = "sha256:9440f551f1590ec788a66d15742f68f68df8b9a332496133bc7c183d7ff41a31", size = 17891, upload-time = "2026-10-21T14:03:03.565Z" },
 ]
 
 [[package]]

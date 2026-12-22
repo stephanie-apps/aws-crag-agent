@@ -11,14 +11,11 @@ services:
       - ALLOWED_ORIGINS
       - SENDER_EMAIL
       - JWT_SECRET_KEY
-      - LOCALSTACK_HOST=localstack  
     ports:
       - "8000:8000"  
     volumes:
       - model_cache:/home/appuser/.cache
     depends_on:
-      localstack:
-        condition: service_started
       postgres:
         condition: service_healthy
 
@@ -37,10 +34,6 @@ services:
       timeout: 5s
       retries: 5
 
-  localstack:
-    image: localstack/localstack:4.14.0
-    environment:
-      - SERVICES=ec2
       
 volumes:
   postgres_data: 

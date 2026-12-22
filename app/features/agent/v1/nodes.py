@@ -139,7 +139,6 @@ async def code_generator_node(state: GraphState) -> dict:
 
 
 async def run_cmd(cmd: list[str], cwd: str) -> tuple[int, str, str]:
-    """Execute CLI commands asynchronously"""
     process = await asyncio.create_subprocess_exec(
         *cmd,
         cwd=cwd,
@@ -152,33 +151,50 @@ async def run_cmd(cmd: list[str], cwd: str) -> tuple[int, str, str]:
 
 @log_node_latency("code_validator")
 async def code_validator_node(state: GraphState) -> dict:
+    import shutil
     import tempfile
     from pathlib import Path
 
     log_node_status("Validating generated code")
     with tempfile.TemporaryDirectory() as tmpdir:
-        tf_file = Path(tmpdir) / "main.tf"
+        tmp_path = Path(tmpdir)
 
-        await asyncio.to_thread(
-            tf_file.write_text, state.generated_code, encoding="utf-8"
+        lockfile_src = Path("/opt/terraform/.terraform.lock.hcl")
+        if lockfile_src.exists():
+            shutil.copy(lockfile_src, tmp_path / ".terraform.lock.hcl")
+
+        tf_file = tmp_path / "main.tf"
+        test_file = tmp_path / "validate.tftest.hcl"
+
+        test_hcl = (
+            'mock_provider "aws" {}\n\nrun "validate_plan" {\n  command = plan\n}\n'
         )
 
-        rc, _, err = await run_cmd(["tflocal", "init", "-no-color"], cwd=tmpdir)
+        await asyncio.gather(
+            asyncio.to_thread(
+                tf_file.write_text, state.generated_code, encoding="utf-8"
+            ),
+            asyncio.to_thread(test_file.write_text, test_hcl, encoding="utf-8"),
+        )
+
+        rc, _, err = await run_cmd(
+            ["terraform", "init", "-backend=false", "-no-color"], cwd=tmpdir
+        )
         if rc != 0:
             return {"generated_code_err_feedback": f"Terraform Init Error:\n{err}"}
 
         # Check Syntax
-        rc, _, err = await run_cmd(["tflocal", "validate", "-no-color"], cwd=tmpdir)
+        rc, _, err = await run_cmd(["terraform", "validate", "-no-color"], cwd=tmpdir)
         if rc != 0:
             return {"generated_code_err_feedback": f"Terraform Syntax Error:\n{err}"}
 
         # Checkov Security Scan & Terraform Plan
         sec_task = run_cmd(
-            ["checkov", "-f", tf_file, "--quiet", "--compact"], cwd=tmpdir
+            ["checkov", "-f", str(tf_file), "--quiet", "--compact"], cwd=tmpdir
         )
-        plan_task = run_cmd(["tflocal", "plan", "-no-color"], cwd=tmpdir)
+        plan_task = run_cmd(["terraform", "test", "-no-color"], cwd=tmpdir)
 
-        (sec_rc, sec_out, _), (plan_rc, _, plan_err) = await asyncio.gather(
+        (sec_rc, sec_out, _), (plan_rc, plan_out, plan_err) = await asyncio.gather(
             sec_task, plan_task
         )
 
@@ -186,7 +202,8 @@ async def code_validator_node(state: GraphState) -> dict:
         if sec_rc != 0:
             errors.append(f"Checkov Security Policy Failure:\n{sec_out}")
         if plan_rc != 0:
-            errors.append(f"LocalStack Plan Execution Error:\n{plan_err}")
+            details = plan_err.strip() or plan_out.strip()
+            errors.append(f"Terraform Plan Execution Error:\n{details}")
 
         if errors:
             return {"generated_code_err_feedback": "\n\n".join(errors)}

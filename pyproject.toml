@@ -28,7 +28,6 @@ dependencies = [
     "slowapi>=0.1.10",
     "sqlalchemy>=2.0.52",
     "structlog>=26.1.0",
-    "terraform-local>=0.27.0",
     "torch>=2.15.0",
     "uuid6>=2025.0.1",
 ]

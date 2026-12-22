@@ -12,8 +12,6 @@ services:
     env_file:
       - .env
     depends_on:
-      localstack:
-        condition: service_started
       postgres:
         condition: service_healthy
 
@@ -34,11 +32,6 @@ services:
       timeout: 5s
       retries: 5
 
-  localstack:
-    image: localstack/localstack:4.14.0
-    environment:
-      - SERVICES=ec2
-      - DEBUG=1
 
 volumes:
   postgres_data: 
