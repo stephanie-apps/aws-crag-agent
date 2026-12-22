@@ -18,17 +18,27 @@ user_prompt: |
   ## user input 
   {{ user_question }}
 
-  ## Generated Code 
+  {%- if generated_code %}
+  ## Generated Code
   {{ generated_code }}
-  
+  {%- endif %}
+
+  {%- if message_history %}
   ## Message History
   {{ message_history }}
+  {%- endif %}
 
-  ## Retrieval output
+  {%- if retrieval_results %}
+  ## Retrieval Output
   {{ retrieval_results }}
+  {%- endif %}
 
+  {%- if web_search_results %}
   ## Web Search Results
   {{ web_search_results }}
+  {%- endif %}
 
+  {%- if feedback %}
   ## Feedback Considerations
-  {{feedback}}
+  {{ feedback }}
+  {%- endif %}

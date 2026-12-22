@@ -34,14 +34,22 @@ user_prompt: |
   ## User Input 
   {{ user_question }}
                                                 
+  {%- if generated_code %}
   ## Previous Code
   {{ generated_code }}
+  {%- endif %}
 
+  {%- if retrieval_results %}
   ## Retrieval Output
   {{ retrieval_results }}
+  {%- endif %}
 
+  {%- if web_search_results %}
   ## Web Search Results
   {{ web_search_results }}
+  {%- endif %}
 
-  ## Error Feedback 
+  {%- if generated_code_err_feedback %}
+  ## Error Feedback
   {{ generated_code_err_feedback }}
+  {%- endif %}
