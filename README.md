@@ -133,3 +133,8 @@ classDef secureStyle fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000;
 5. - Access API Docs (Swagger) at `http://localhost:8000/docs`
    - Chainlit User Interface at `http://localhost:8000/chat`
 
+
+## License
+
+This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** — see the [LICENSE](LICENSE) file for details.
+
