@@ -16,12 +16,12 @@ from app.features.agent.v1.state import (
 from app.features.agent.v1.tools import retriever_tool, web_search_tool
 from app.features.agent.v1.utils import (
     format_message_history,
-    log_node_latency,
+    log_node_latency_and_token_use,
     log_node_status,
 )
 
 
-@log_node_latency("intent_classifier")
+@log_node_latency_and_token_use
 async def intent_classifier_node(state: GraphState):
     """Classify the user's intent as one of the UserIntent Enum values."""
 
@@ -40,7 +40,7 @@ async def intent_classifier_node(state: GraphState):
     return {"intent": response.intent}
 
 
-@log_node_latency("query_rewriter")
+@log_node_latency_and_token_use
 async def query_rewriter_node(state: GraphState):
     log_node_status("Optimizing query for RAG")
 
@@ -62,7 +62,7 @@ async def query_rewriter_node(state: GraphState):
     return {"rewritten_user_question": response}
 
 
-@log_node_latency("generator")
+@log_node_latency_and_token_use
 async def generator_node(state: GraphState):
     """Synthesizes tool outputs to generate the assistant's response."""
     log_node_status("Generating response")
@@ -88,7 +88,7 @@ async def generator_node(state: GraphState):
     return {"synthesis_response": response, "messages": [AIMessage(content=response)]}
 
 
-@log_node_latency("retriever")
+@log_node_latency_and_token_use
 async def retriever_node(state: GraphState):
     log_node_status("Performing RAG lookup")
     documents_with_sources, documents_with_sources_formatted_str = await retriever_tool(
@@ -101,7 +101,7 @@ async def retriever_node(state: GraphState):
     }
 
 
-@log_node_latency("web_search")
+@log_node_latency_and_token_use
 async def web_search_node(state: GraphState):
     log_node_status("Performing Web Search")
     documents_with_sources, combined_web_context = await web_search_tool(
@@ -113,7 +113,7 @@ async def web_search_node(state: GraphState):
     }
 
 
-@log_node_latency("code_generator")
+@log_node_latency_and_token_use
 async def code_generator_node(state: GraphState) -> dict:
     log_node_status("Provisioning code")
 
@@ -153,7 +153,7 @@ async def run_cmd(cmd: list[str], cwd: str) -> tuple[int, str, str]:
     return process.returncode, stdout.decode(), stderr.decode()
 
 
-@log_node_latency("code_validator")
+@log_node_latency_and_token_use
 async def code_validator_node(state: GraphState) -> dict:
     import shutil
     import tempfile
@@ -215,7 +215,7 @@ async def code_validator_node(state: GraphState) -> dict:
     return {"generated_code_err_feedback": None}
 
 
-@log_node_latency("input_guardrail")
+@log_node_latency_and_token_use
 async def input_guardrail_node(state: GraphState):
     """Input guardrail node that validates user input."""
     log_node_status("Verifying safety")
@@ -229,7 +229,7 @@ async def input_guardrail_node(state: GraphState):
     return {"is_input_safe": is_input_safe, "user_question": sanitized_prompt}
 
 
-@log_node_latency("output_guardrail")
+@log_node_latency_and_token_use
 async def output_guardrail_node(state: GraphState):
     """Output guardrail node that checks model output safety."""
     log_node_status("Verifying AI safety")
@@ -264,7 +264,7 @@ async def output_guardrail_node(state: GraphState):
     }
 
 
-@log_node_latency("fallback_node")
+@log_node_latency_and_token_use
 async def fallback_node(state: GraphState):
     """
     Handles out-of-scope queries and unsafe user inputs.

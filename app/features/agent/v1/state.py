@@ -4,7 +4,23 @@ from typing import Annotated
 from langgraph.graph.message import add_messages
 from pydantic import BaseModel, Field
 
-from app.features.agent.v1.schemas import DocumentWithSource, OutputFeedback, UserIntent
+from app.features.agent.v1.schemas import (
+    DocumentWithSource,
+    ModelTokenUsage,
+    OutputFeedback,
+    UserIntent,
+)
+
+
+def add_node_token_usage(
+    current_usage: dict[str, ModelTokenUsage], new_usage: dict[str, ModelTokenUsage]
+) -> dict[str, ModelTokenUsage]:
+    updated_usage = dict(current_usage)
+    for node_name, usage in new_usage.items():
+        updated_usage[node_name] = (
+            updated_usage[node_name] + usage if node_name in updated_usage else usage
+        )
+    return updated_usage
 
 
 class GraphState(BaseModel):
@@ -25,3 +41,4 @@ class GraphState(BaseModel):
     output_guardrail_feedback: list[OutputFeedback] | None = None
     messages: Annotated[list, add_messages] = Field(default_factory=list)
     latencies_per_node: Annotated[list[dict[str, float]], operator.add]
+    token_usage_per_node: Annotated[dict[str, ModelTokenUsage], add_node_token_usage]

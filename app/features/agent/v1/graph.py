@@ -3,7 +3,7 @@ import uuid
 from collections.abc import AsyncGenerator
 from typing import Any, Literal
 
-from langchain_core.callbacks import get_usage_metadata_callback
+from langchain_core.callbacks import UsageMetadataCallbackHandler
 from langchain_core.messages import AIMessageChunk, HumanMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.base import BaseCheckpointSaver
@@ -64,11 +64,11 @@ async def invoke_agent(
     return_state: bool = False,
     return_metadata: bool = False,
 ) -> AgentResponse:
+    usage_cb = UsageMetadataCallbackHandler()
     config: RunnableConfig = {
         "configurable": {"thread_id": str(session_id)},
+        "callbacks": [*(callbacks or []), usage_cb],
     }
-    if callbacks:
-        config["callbacks"] = callbacks
 
     inputs: Any = {
         "user_question": user_question,
@@ -76,24 +76,20 @@ async def invoke_agent(
         "generated_code_err_feedback": None,
         "code_generation_retry_count": 0,
         "latencies_per_node": Overwrite([]),
+        "token_usage_per_node": Overwrite({}),
     }
 
     start_time = time.perf_counter()
 
-    with get_usage_metadata_callback() as cb:
-        response = await workflow.ainvoke(input=inputs, config=config)
+    response = await workflow.ainvoke(input=inputs, config=config)
 
     latency = round(time.perf_counter() - start_time, 3)
 
     metadata = None
     if return_metadata:
         usage_by_model = {
-            model_name: ModelTokenUsage(
-                input_tokens=stats.get("input_tokens", 0),
-                output_tokens=stats.get("output_tokens", 0),
-                total_tokens=stats.get("total_tokens", 0),
-            )
-            for model_name, stats in cb.usage_metadata.items()
+            model_name: ModelTokenUsage.from_stats(stats)
+            for model_name, stats in usage_cb.usage_metadata.items()
         }
 
         latency_seconds = AgentLatency(
@@ -102,9 +98,7 @@ async def invoke_agent(
         )
 
         token_usage = AgentTokenUsage(
-            total_input_tokens=sum(u.input_tokens for u in usage_by_model.values()),
-            total_output_tokens=sum(u.output_tokens for u in usage_by_model.values()),
-            total_tokens=sum(u.total_tokens for u in usage_by_model.values()),
+            usage_by_node=response["token_usage_per_node"],
             usage_by_model=usage_by_model,
         )
 

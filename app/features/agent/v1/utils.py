@@ -1,10 +1,13 @@
 import functools
 import time
+from collections.abc import Callable
 
 import structlog
+from langchain_core.callbacks import get_usage_metadata_callback
 from langchain_core.messages import BaseMessage
 from langgraph.config import get_stream_writer
 
+from app.features.agent.v1.schemas import ModelTokenUsage
 from app.features.agent.v1.state import (
     GraphState,
 )
@@ -22,20 +25,32 @@ def log_node_status(message: str):
         logger.exception("Error getting Langgraph stream writer")
 
 
-def log_node_latency(step_name: str):
-    def decorator(func):
-        @functools.wraps(func)
-        async def wrapper(state: GraphState, *args, **kwargs):
-            start = time.perf_counter()
+def log_node_latency_and_token_use(func: Callable):
+    @functools.wraps(func)
+    async def wrapper(state: GraphState, *args, **kwargs):
+        start = time.perf_counter()
+
+        with get_usage_metadata_callback() as node_cb:
             result = await func(state, *args, **kwargs)
-            duration = round(time.perf_counter() - start, 3)
 
-            result["latencies_per_node"] = [{step_name: duration}]
-            return result
+        duration = round(time.perf_counter() - start, 3)
 
-        return wrapper
+        updates = dict(result) if isinstance(result, dict) else {}
+        updates["latencies_per_node"] = [{func.__name__: duration}]
 
-    return decorator
+        if node_cb.usage_metadata:
+            node_usage = sum(
+                (
+                    ModelTokenUsage.from_stats(stats)
+                    for stats in node_cb.usage_metadata.values()
+                ),
+                start=ModelTokenUsage(),
+            )
+            updates["token_usage_per_node"] = {func.__name__: node_usage}
+
+        return updates
+
+    return wrapper
 
 
 def format_message_history(messages: list[BaseMessage]) -> str:
