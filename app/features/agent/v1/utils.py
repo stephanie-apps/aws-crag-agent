@@ -26,6 +26,8 @@ def log_node_status(message: str):
 
 
 def log_node_latency_and_token_use(func: Callable):
+    """Measures and stores node latency and token use in GraphState"""
+
     @functools.wraps(func)
     async def wrapper(state: GraphState, *args, **kwargs):
         start = time.perf_counter()

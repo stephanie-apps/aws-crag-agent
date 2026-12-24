@@ -27,6 +27,7 @@ class GraphState(BaseModel):
     user_question: str
     is_input_safe: bool | None = None
     intent: UserIntent | None = None
+    intent_reason: str | None = None
     rewritten_user_question: str | None = None
     is_retrieval_sufficient: bool | None = None
     retrieval_results: str | None = None

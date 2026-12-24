@@ -26,6 +26,8 @@ class AppSettings(BaseSettings):
     )
 
     embedding_model: str = "BAAI/bge-small-en-v1.5"
+    message_history_summarization_token_threshold: int = 3000
+    number_of_kept_messages: int = 4
     documents_folder: DirectoryPath = Field(default_factory=lambda: BASE_DIR)
     documents_github_user: str
     documents_github_repo: str

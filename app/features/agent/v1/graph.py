@@ -52,6 +52,7 @@ def create_workflow(
     graph.add_edge("generator_node", "output_guardrail_node")
     graph.add_conditional_edges("output_guardrail_node", is_output_safe_router)
     graph.add_edge("fallback_node", END)
+    graph.add_edge("message_history_summarizer_node", END)
 
     return graph.compile(checkpointer=checkpointer)
 
@@ -74,6 +75,7 @@ async def invoke_agent(
         "user_question": user_question,
         "messages": [HumanMessage(content=user_question)],
         "generated_code_err_feedback": None,
+        "generated_code": None,
         "code_generation_retry_count": 0,
         "latencies_per_node": Overwrite([]),
         "token_usage_per_node": Overwrite({}),
@@ -131,8 +133,10 @@ async def stream_agent(
         "user_question": user_question,
         "messages": [HumanMessage(content=user_question)],
         "generated_code_err_feedback": None,
+        "generated_code": None,
         "code_generation_retry_count": 0,
         "latencies_per_node": Overwrite([]),
+        "token_usage_per_node": Overwrite({}),
     }
 
     stream_modes: list[

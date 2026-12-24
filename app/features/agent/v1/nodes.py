@@ -2,10 +2,17 @@
 
 import asyncio
 
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langchain_core.messages import (
+    AIMessage,
+    HumanMessage,
+    RemoveMessage,
+    SystemMessage,
+)
+from langchain_core.messages.utils import count_tokens_approximately
 from langchain_core.output_parsers import StrOutputParser
 from llm_guard import scan_output, scan_prompt
 
+from app.core.config import settings
 from app.features.agent.v1.guardrails import input_scanners, output_scanners
 from app.features.agent.v1.llm import get_llm_client
 from app.features.agent.v1.prompts.prompt_loader import get_prompt_content
@@ -37,7 +44,7 @@ async def intent_classifier_node(state: GraphState):
     ]
     structured_llm = llm.with_structured_output(IntentSchema)
     response = await structured_llm.ainvoke(messages)
-    return {"intent": response.intent}
+    return {"intent": response.intent, "intent_reason": response.reason}
 
 
 @log_node_latency_and_token_use
@@ -265,6 +272,49 @@ async def output_guardrail_node(state: GraphState):
 
 
 @log_node_latency_and_token_use
+async def message_history_summarizer_node(state: GraphState):
+    """Summarizes older conversation history into a system message.
+
+    Always preserves the last 2 turns (last 4 messages). If the remaining
+    older messages exceed message_history_summarization_token_threshold, summarizes all remaining messages.
+    """
+    message_history = state.messages
+    number_of_kept_messages = settings.number_of_kept_messages
+    messages_to_summarize = message_history[:-number_of_kept_messages]
+
+    if len(message_history) <= number_of_kept_messages or (
+        count_tokens_approximately(messages_to_summarize)
+        <= settings.message_history_summarization_token_threshold
+    ):
+        return {}
+
+    messages_to_keep = message_history[-number_of_kept_messages:]
+
+    log_node_status("Summarizing message history")
+
+    prompt_input = {
+        "message_history": format_message_history(messages_to_summarize),
+    }
+
+    prompt_content = get_prompt_content(
+        prompt_name="message_history_summarizer", variables=prompt_input
+    )
+    llm = get_llm_client(prompt_content.model_settings)
+    messages = [
+        SystemMessage(content=prompt_content.system_prompt),
+        HumanMessage(content=prompt_content.user_prompt),
+    ]
+    message_history_summarizer_chain = llm | StrOutputParser()
+    response = await message_history_summarizer_chain.ainvoke(messages)
+
+    delete_all = [RemoveMessage(id=msg.id) for msg in message_history if msg.id]
+
+    return {
+        "messages": [*delete_all, SystemMessage(content=response), *messages_to_keep]
+    }
+
+
+@log_node_latency_and_token_use
 async def fallback_node(state: GraphState):
     """
     Handles out-of-scope queries and unsafe user inputs.
@@ -289,4 +339,5 @@ nodes = [
     generator_node,
     code_validator_node,
     code_generator_node,
+    message_history_summarizer_node,
 ]

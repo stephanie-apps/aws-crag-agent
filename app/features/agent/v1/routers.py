@@ -1,5 +1,3 @@
-from langgraph.graph import END
-
 from app.features.agent.v1.schemas import UserIntent
 from app.features.agent.v1.state import GraphState
 
@@ -43,6 +41,6 @@ def web_search_router(state: GraphState):
 
 def is_output_safe_router(state: GraphState):
     if state.is_output_safe:
-        return END
+        return "message_history_summarizer_node"
     else:
         return "generator_node"
