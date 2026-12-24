@@ -57,6 +57,18 @@ def create_workflow(
     return graph.compile(checkpointer=checkpointer)
 
 
+def reset_graph_state(user_question: str) -> dict:
+    return {
+        "user_question": user_question,
+        "messages": [HumanMessage(content=user_question)],
+        "generated_code_err_feedback": None,
+        "generated_code": None,
+        "code_generation_retry_count": 0,
+        "latencies_per_node": Overwrite([]),
+        "token_usage_per_node": Overwrite({}),
+    }
+
+
 async def invoke_agent(
     user_question: str,
     session_id: uuid.UUID,
@@ -71,15 +83,7 @@ async def invoke_agent(
         "callbacks": [*(callbacks or []), usage_cb],
     }
 
-    inputs: Any = {
-        "user_question": user_question,
-        "messages": [HumanMessage(content=user_question)],
-        "generated_code_err_feedback": None,
-        "generated_code": None,
-        "code_generation_retry_count": 0,
-        "latencies_per_node": Overwrite([]),
-        "token_usage_per_node": Overwrite({}),
-    }
+    inputs: Any = reset_graph_state(user_question)
 
     start_time = time.perf_counter()
 
@@ -129,15 +133,7 @@ async def stream_agent(
     if callbacks:
         config["callbacks"] = callbacks
 
-    inputs: Any = {
-        "user_question": user_question,
-        "messages": [HumanMessage(content=user_question)],
-        "generated_code_err_feedback": None,
-        "generated_code": None,
-        "code_generation_retry_count": 0,
-        "latencies_per_node": Overwrite([]),
-        "token_usage_per_node": Overwrite({}),
-    }
+    inputs: Any = reset_graph_state(user_question)
 
     stream_modes: list[
         Literal[
