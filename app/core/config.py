@@ -47,7 +47,7 @@ class AppSettings(BaseSettings):
     @property
     def checkpointer_database_url(self) -> str:
         return (
-            f"{self.sync_database_url}options=-csearch_path%3D{self.langgraph_schema}"
+            f"{self.sync_database_url}?options=-csearch_path%3D{self.langgraph_schema}"
         )
 
     @computed_field

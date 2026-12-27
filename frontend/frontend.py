@@ -69,7 +69,7 @@ async def ask_agent(prompt: str, thread_id: uuid.UUID):
 @cl.on_message
 async def on_message(message: cl.Message):
     """Respond to user question"""
-    thread_id: uuid.UUID = uuid.UUID(cl.user_session.get("thread_id"))
+    thread_id: uuid.UUID = cl.user_session.get("thread_id")
     await ask_agent(message.content, thread_id)
 
 
