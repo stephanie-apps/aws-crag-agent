@@ -19,6 +19,8 @@ class AppSettings(BaseSettings):
     postgres_db: str = "postgres"
     postgres_host: str = "postgres"
     postgres_port: int = 5432
+    langgraph_schema: str = "langgraph"
+    chainlit_schema: str = "chainlit"
 
     groq_api_key: SecretStr
     prompts_dir: DirectoryPath = Field(
@@ -40,6 +42,13 @@ class AppSettings(BaseSettings):
     @property
     def sync_database_url(self) -> str:
         return f"postgresql://{self.postgres_user}:{self.postgres_password.get_secret_value()}@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
+
+    @computed_field
+    @property
+    def checkpointer_database_url(self) -> str:
+        return (
+            f"{self.sync_database_url}options=-csearch_path%3D{self.langgraph_schema}"
+        )
 
     @computed_field
     @property
