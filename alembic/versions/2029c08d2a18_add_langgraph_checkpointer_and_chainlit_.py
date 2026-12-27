@@ -9,9 +9,7 @@ Create Date: 2026-12-27 10:42:01.352745
 from collections.abc import Sequence
 
 from alembic import op
-
 from app.core.config import settings
-
 
 # revision identifiers, used by Alembic.
 revision: str = "2029c08d2a18"
@@ -34,7 +32,9 @@ def upgrade() -> None:
             "metadata" JSONB NOT NULL,
             "createdAt" TEXT
         );
+    """)
 
+    op.execute(f"""
         CREATE TABLE IF NOT EXISTS {chainlit_schema}.threads (
             "id" UUID PRIMARY KEY,
             "createdAt" TEXT,
@@ -45,7 +45,9 @@ def upgrade() -> None:
             "metadata" JSONB,
             FOREIGN KEY ("userId") REFERENCES {chainlit_schema}.users("id") ON DELETE CASCADE
         );
+    """)
 
+    op.execute(f"""
         CREATE TABLE IF NOT EXISTS {chainlit_schema}.steps (
             "id" UUID PRIMARY KEY,
             "name" TEXT NOT NULL,
@@ -69,7 +71,9 @@ def upgrade() -> None:
             "defaultOpen" BOOLEAN,
             FOREIGN KEY ("threadId") REFERENCES {chainlit_schema}.threads("id") ON DELETE CASCADE
         );
+    """)
 
+    op.execute(f"""
         CREATE TABLE IF NOT EXISTS {chainlit_schema}.elements (
             "id" UUID PRIMARY KEY,
             "threadId" UUID,
@@ -87,7 +91,9 @@ def upgrade() -> None:
             "props" JSONB,
             FOREIGN KEY ("threadId") REFERENCES {chainlit_schema}.threads("id") ON DELETE CASCADE
         );
+    """)
 
+    op.execute(f"""
         CREATE TABLE IF NOT EXISTS {chainlit_schema}.feedbacks (
             "id" UUID PRIMARY KEY,
             "forId" UUID NOT NULL,

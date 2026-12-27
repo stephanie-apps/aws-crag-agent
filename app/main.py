@@ -4,7 +4,7 @@ from typing import Annotated
 
 from chainlit.utils import mount_chainlit
 from fastapi import Depends, FastAPI
-from langgraph.checkpoint.memory import MemorySaver
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -29,9 +29,13 @@ setup_logging()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    checkpointer = MemorySaver()
-    app.state.workflow = create_workflow(checkpointer=checkpointer)
-    yield
+    async with AsyncPostgresSaver.from_conn_string(
+        settings.checkpointer_database_url
+    ) as checkpointer:
+        await checkpointer.setup()
+        app.state.checkpointer = checkpointer
+        app.state.workflow = create_workflow(checkpointer=checkpointer)
+        yield
 
 
 app = FastAPI(title=settings.api_name, version=settings.api_version, lifespan=lifespan)
