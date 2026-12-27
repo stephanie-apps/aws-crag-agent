@@ -1,8 +1,10 @@
 import uuid
 
 import chainlit as cl
+from chainlit.data.sql_alchemy import SQLAlchemyDataLayer
 from chainlit.types import ThreadDict
 
+from app.core.config import settings
 from app.features.agent.v1.graph import stream_agent
 from app.features.agent.v1.schemas import DocumentWithSource
 from app.main import app
@@ -10,13 +12,12 @@ from app.main import app
 
 @cl.on_chat_start
 async def on_chat_start():
-    """Configure session ID and workflow instance"""
-    session_id = cl.user_session.get("id")
-    cl.user_session.set("session_id", session_id)
+    """Configure thread ID and workflow instance"""
+    cl.user_session.set("thread_id", uuid.UUID(cl.context.session.thread_id))
     await cl.Message(content="Hello! I am ready to chat.").send()
 
 
-async def ask_agent(prompt: str, session_id: uuid.UUID):
+async def ask_agent(prompt: str, thread_id: uuid.UUID):
     cb = cl.LangchainCallbackHandler(stream_final_answer=True)
 
     res = cl.Message(content="")
@@ -25,7 +26,7 @@ async def ask_agent(prompt: str, session_id: uuid.UUID):
     async with cl.Step(name="Thinking...", show_input=False) as status_step:
         async for chunk in stream_agent(
             user_question=prompt,
-            session_id=session_id,
+            session_id=thread_id,
             with_status=True,
             workflow=app.state.workflow,
             callbacks=[cb],
@@ -68,15 +69,23 @@ async def ask_agent(prompt: str, session_id: uuid.UUID):
 @cl.on_message
 async def on_message(message: cl.Message):
     """Respond to user question"""
-    session_id: uuid.UUID = uuid.UUID(cl.user_session.get("session_id"))
-    await ask_agent(message.content, session_id)
+    thread_id: uuid.UUID = uuid.UUID(cl.user_session.get("thread_id"))
+    await ask_agent(message.content, thread_id)
 
 
 @cl.on_chat_resume
-async def on_chat_resume(session: ThreadDict):
-    pass
+async def on_chat_resume(thread: ThreadDict):
+    cl.user_session.set("thread_id", uuid.UUID(thread["id"]))
 
 
 @cl.data_layer
 def get_data_layer():
-    return None
+    return SQLAlchemyDataLayer(
+        conninfo=settings.async_database_url,
+        connect_args={"server_settings": {"search_path": settings.chainlit_schema}},
+    )
+
+
+@cl.header_auth_callback
+def auto_auth_local_user(headers: dict) -> cl.User | None:
+    return cl.User(identifier="local_user")
